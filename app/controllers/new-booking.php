@@ -43,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bindParam(':motivo', $motivo);
         }
 
-
         if ($stmt->execute()) {
             $id = $pdo->lastInsertId();
             if (!$dataFim) {
@@ -74,29 +73,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach ($adminEmails as $adminEmail) {
                 $subjectAdmin = "Nova reserva pendente de aprovação";
                 $bodyAdmin = "<h1>Reserva de $nome!</h1><p>Há uma reserva esperando para ser aprovada.</p>
-                    <p>Verifique no link <a href='192.168.0.201:50/agendamentoDeViagens/admin/dashboard.php'>AQUI</a>.</p>";
+                    <p>Verifique no link <a href='glpi.launer.com.br/agendamentoDeViagens/admin/dashboard.php'>AQUI</a>.</p>";
                 $altBodyAdmin = "Reserva de $nome! Há uma reserva esperando para ser aprovada.
-                    Verifique no link: 192.168.0.201:50/agendamentoDeViagens/admin/dashboard.php).";
+                    Verifique no link: glpi.launer.com.br/agendamentoDeViagens/admin/dashboard.php).";
 
                 if (!($emailConfig->sendMail($adminEmail, $subjectAdmin, $bodyAdmin, $altBodyAdmin))) {
                     echo json_encode(['status' => 'error', 'message' => 'Erro ao enviar e-mail para o administrador.']);
                     exit();
                 }
-
-                echo json_encode([
-                    'status' => 'success',
-                    'message' => 'Reserva criada com sucesso.',
-                    'id' => $id,
-                    'nome' => $nome,
-                    'email' => $email,
-                    'tipo_reserva' => $tipoReserva,
-                    'data_inicio' => $dataInicio,
-                    'data_fim' => $dataFim,
-                    'tipo_carro' => $tipoCarro,
-                    'motivo' => $motivo
-                ]);
-                exit();
             }
+
+            // Moved outside the loop
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Reserva criada com sucesso.',
+                'id' => $id,
+                'nome' => $nome,
+                'email' => $email,
+                'tipo_reserva' => $tipoReserva,
+                'data_inicio' => $dataInicio,
+                'data_fim' => $dataFim,
+                'tipo_carro' => $tipoCarro,
+                'motivo' => $motivo
+            ]);
+            exit();
+
         } else {
             echo json_encode(['status' => 'error', 'message' => 'Erro ao criar a reserva.']);
             exit();

@@ -19,7 +19,7 @@ function fetchActiveAdmins()
 
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     } catch (PDOException $e) {
-        echo "Erro ao buscar carros: " . $e->getMessage();
+        echo "Erro ao buscar admins: " . $e->getMessage();
         return [];
     }
 }

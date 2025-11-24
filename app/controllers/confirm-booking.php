@@ -71,7 +71,7 @@ function confirmBooking($id, $carro)
                 <strong>Início:</strong> $dataInicio<br>
                 <strong>Fim:</strong> $dataFim</p>
                 <h3><strong>UTILZAR CARRO:</strong> $placaCarro - $modeloCarro.</h3>
-                <p>Você poderá verificar sua reserva aqui <a href='192.168.0.201:50/agendamentoDeViagens/booking.php?id=$id'>aqui</a>, e lembre de conferir se a quilometragem está correta!</p>";
+                <p>Você poderá verificar sua reserva <a href='https://glpi.launer.com.br/agendamentoDeViagens/booking.php?id=$id'>aqui</a>, e lembre de conferir se a quilometragem está correta!</p>";
                 $altBodyConfirmation = "Olá de novo, $nome! Sua reserva está confirmada.";
 
                 if (!($emailConfig->sendMail($email, $subjectConfirmation, $bodyConfirmation, $altBodyConfirmation))) {

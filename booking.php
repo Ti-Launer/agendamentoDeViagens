@@ -39,17 +39,21 @@ $reserva = getBooking();
             <div class="row mb-3">
               <div class="col-md-6">
                 <label class="form-label">KM Inicial</label>
-                <input type="number" class="form-control" name="km_inicial" value="<?= $reserva['km_inicial'] ?>" <?= $reserva['km_inicial'] ? 'disabled' : '' ?>>
+                <input type="number" class="form-control" name="km_inicial" value="<?= $reserva['km_inicial'] ?>"
+                  <?= $reserva['km_inicial'] ? 'disabled' : '' ?>>
               </div>
               <div class="col-md-6">
                 <label class="form-label">KM Final</label>
-                <input type="number" class="form-control" name="km_final" min="<?= $reserva['km_inicial'] + 5 ?>" required>
+                <input type="number" class="form-control" name="km_final" min="<?= $reserva['km_inicial'] + 5 ?>"
+                  required>
               </div>
             </div>
 
             <div>
-              <button style="float: left;" type="button" class="badge bg-danger" id="sendAlert" title="Relatar discrepância em KM Inicial">Relatar Discrepância Em KM Inicial</button>
-              <button style="float: right;" type="button" class="btn btn-success" id="openModal">Finalizar Reserva</button>
+              <button style="float: left;" type="button" class="badge bg-danger" id="sendAlert"
+                title="Relatar discrepância em KM Inicial">Relatar Discrepância Em KM Inicial</button>
+              <button style="float: right;" type="button" class="btn btn-success" id="openModal">Finalizar
+                Reserva</button>
             </div>
           </form>
 
@@ -106,7 +110,7 @@ $reserva = getBooking();
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
       const form = document.querySelector("form");
 
       // Botões do dashboard
@@ -117,60 +121,91 @@ $reserva = getBooking();
       const confirmModal = new bootstrap.Modal(document.getElementById("confirmModal"));
       const alertModal = new bootstrap.Modal(document.getElementById("alertModal"));
 
+      // Variável para controlar se está processando (evita múltiplos cliques)
+      let isProcessing = false;
+
       // Evento para Finalizar Reserva
-      finishButton.addEventListener("click", function(event) {
+      finishButton.addEventListener("click", function (event) {
         event.preventDefault();
         const kmFinalInput = document.querySelector("input[name='km_final']");
         const kmFinalValue = Number(kmFinalInput.value.trim());
-        const kmMin = <?= $reserva['km_inicial'] ?> + 5;
+        const kmMin = <?= $reserva['km_inicial'] ?> + 5; // Valor mínimo calculado no PHP
 
         if (isNaN(kmFinalValue) || kmFinalValue < kmMin) {
-          alert("O KM Final deve ser no mínimo " + kmMin + ".");
+          alert("O KM Final deve ser no mínimo <?= $reserva['km_inicial'] + 5 ?>.");
           return;
         }
         confirmModal.show();
       });
 
       // Evento para confirmar finalização da reserva
-      document.getElementById("confirmSubmit").addEventListener("click", function(e) {
+      document.getElementById("confirmSubmit").addEventListener("click", function (e) {
         e.preventDefault();
+
+        if (isProcessing) {
+          // Evita múltiplos cliques durante o processamento
+          return;
+        }
+        isProcessing = true;
+
+        // Desabilita o botão para evitar cliques repetidos
+        const confirmSubmitBtn = document.getElementById("confirmSubmit");
+        confirmSubmitBtn.disabled = true;
+        confirmSubmitBtn.textContent = "Processando..."; // Feedback visual
+
         const kmFinalValue = document.querySelector("input[name='km_final']").value.trim();
+
         // Envia atualização de km_final e finaliza a reserva via km-updater.php
-        fetch("app/controllers/km-updater.php", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: new URLSearchParams({
-              id: "<?= $reserva['id'] ?>",
-              km_final: kmFinalValue
-            })
+        fetch("app/controllers/km-updater.php", { // Caminho relativo deve estar correto
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            id: "<?= $reserva['id'] ?>", // ID da reserva
+            km_final: kmFinalValue // Valor do KM final
           })
+        })
           .then(response => {
+            console.log("Resposta do fetch recebida:", response.status);
             if (!response.ok) {
-              throw new Error("Erro na resposta do servidor");
+              // Captura erros HTTP (4xx, 5xx)
+              throw new Error(`Erro na resposta do servidor: ${response.status} ${response.statusText}`);
             }
-            return response.text();
+            return response.text(); // Ou response.json() se o PHP retornar JSON
           })
           .then(data => {
-            console.log("Atualização concluída:", data);
+            console.log("Atualização do KM bem-sucedida:", data);
+
+            // Agora, submeter o formulário principal para finalizar a reserva
+            // O form.action pode precisar ser definido se a ação for diferente da página atual
+            // form.action = 'pagina_que_finaliza_reserva.php'; // Se necessário
+            form.submit(); // Submete o formulário para a ação padrão (pode ser a própria página ou outra)
           })
           .catch(error => {
-            console.error("Erro:", error);
+            console.error("Erro no fetch para atualizar KM:", error);
+            // Feedback para o usuário
+            alert(`Erro ao atualizar o KM final: ${error.message || 'Falha na rede ou servidor.'}`);
+          })
+          .finally(() => {
+            // Reabilita o botão e reseta o estado de processamento
+            isProcessing = false;
+            confirmSubmitBtn.disabled = false;
+            confirmSubmitBtn.textContent = "Confirmar";
+            // Opcional: fechar o modal em caso de erro ou sucesso (se form.submit não recarregar)
+            // confirmModal.hide(); // Use com cuidado se form.submit recarrega
           });
-        // Envia o formulário para finalizar a reserva
-        form.submit();
-        location.reload();
-      });
+      }); // Fim do evento confirmSubmit
+
 
       // Evento para Relatar Discrepância em KM Inicial
-      alertButton.addEventListener("click", function(event) {
+      alertButton.addEventListener("click", function (event) {
         event.preventDefault();
         alertModal.show();
       });
 
       // Evento para confirmar a discrepância e enviar e-mail via send-alert.php
-      document.getElementById("alertSubmit").addEventListener("click", function(e) {
+      document.getElementById("alertSubmit").addEventListener("click", function (e) {
         e.preventDefault();
         const newKmInicial = document.getElementById("new_km_inicial").value.trim();
         if (!newKmInicial || isNaN(Number(newKmInicial))) {
@@ -179,30 +214,33 @@ $reserva = getBooking();
         }
 
         // Envia o novo KM Inicial para send-alert.php
-        fetch("app/models/send-alert.php", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: new URLSearchParams({
-              id: "<?= $reserva['id'] ?>",
-              new_km_inicial: newKmInicial
-            })
+        fetch("app/models/send-alert.php", { // Caminho relativo deve estar correto
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            id: "<?= $reserva['id'] ?>",
+            new_km_inicial: newKmInicial
           })
+        })
           .then(response => {
             if (!response.ok) {
-              throw new Error("Erro na resposta do servidor");
+              throw new Error(`Erro na resposta do servidor: ${response.status} ${response.statusText}`);
             }
             return response.text();
           })
           .then(data => {
             console.log("Alerta enviado:", data);
             alert("Discrepância relatada com sucesso! Um e-mail foi enviado.");
+            // Limpa o campo e fecha o modal
+            document.getElementById("new_km_inicial").value = '';
+            alertModal.hide();
           })
           .catch(error => {
-            console.error("Erro:", error);
+            console.error("Erro no fetch para enviar alerta:", error);
+            alert(`Erro ao enviar o alerta: ${error.message || 'Falha na rede ou servidor.'}`);
           });
-        alertModal.hide();
       });
     });
   </script>

@@ -1,6 +1,7 @@
 <?php
 require_once "../controllers/get-cars.php";
 require_once '../controllers/db.php';
+require_once '../controllers/functions.php';
 
 $database = new Database();
 $pdo = $database->connect();
@@ -66,8 +67,8 @@ try {
                 <td><?= htmlspecialchars($item['carro']) ?></td>
                 <td><?= htmlspecialchars($item['nome']) ?></td>
                 <td><?= htmlspecialchars($item['destino_motivo']) ?></td>
-                <td><?= htmlspecialchars($item['data_inicio']) ?></td>
-                <td><?= htmlspecialchars($item['data_fim']) ?></td>
+                <td><?= formatDateTime($item['data_inicio']) ?></td>
+                <td><?= formatDateTime($item['data_fim']) ?></td>
                 <td><?= htmlspecialchars($item['created_at']) ?></td>
             </tr>
         <?php endforeach; ?>

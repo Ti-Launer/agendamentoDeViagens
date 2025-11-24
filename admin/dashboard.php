@@ -2,6 +2,7 @@
 require_once '../app/controllers/get-pending-bookings.php';
 require_once '../app/controllers/get-available-cars.php';
 require_once '../app/controllers/db.php';
+require_once '../app/controllers/functions.php';
 require_once 'session_verify.php';
 include "../app/models/header.php";
 ?>
@@ -34,8 +35,8 @@ include "../app/models/header.php";
                                     <strong style="font-size:20px;">Viagem <?= $reserva['tipo_reserva'] === 'curta' ? 'Curta' : 'Longa' ?></strong><br>
                                     <strong>Email:</strong> <?= htmlspecialchars($reserva['email']) ?><br>
                                     <strong>Motivo:</strong> <?= htmlspecialchars($reserva['destino_motivo']) ?><br>
-                                    <strong>Data Início:</strong> <?= htmlspecialchars($reserva['data_inicio']) ?><br>
-                                    <strong>Data Fim:</strong> <?= htmlspecialchars($reserva['data_fim']) ?><br>
+                                    <strong>Data Início:</strong> <?= formatDateTime($reserva['data_inicio']) ?><br>
+                                    <strong>Data Fim:</strong> <?= formatDateTime($reserva['data_fim']) ?><br>
                                     <strong>Tipo de Carro:</strong> <?= htmlspecialchars($reserva['tipo_carro']) ?><br>
                                     <strong>Carro:</strong> <?= htmlspecialchars($reserva['carro'] ?? 'Não designado') ?>
                                 </p>

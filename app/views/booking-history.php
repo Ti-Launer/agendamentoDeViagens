@@ -1,5 +1,6 @@
 <?php
 require_once '../controllers/db.php';
+require_once '../controllers/functions.php';
 
 $database = new Database();
 $pdo = $database->connect();
@@ -141,14 +142,14 @@ try {
                 <td><?= htmlspecialchars($reserva['nome']) ?></td>
                 <td><?= htmlspecialchars($reserva['email']) ?></td>
                 <td><?= htmlspecialchars($reserva['tipo_reserva'] === 'curta' ? 'Curta' : 'Longa') ?></td>
-                <td><?= htmlspecialchars($reserva['data_inicio']) ?></td>
-                <td><?= htmlspecialchars($reserva['data_fim']) ?></td>
+                <td><?= formatDateTime($reserva['data_inicio']) ?></td>
+                <td><?= formatDateTime($reserva['data_fim']) ?></td>
                 <td><?= htmlspecialchars($reserva['tipo_carro']) ?></td>
                 <td><?= htmlspecialchars($reserva['carro'] ?? 'Não designado') ?></td>
                 <td><?= htmlspecialchars($reserva['destino_motivo']) ?></td>
                 <td><?= htmlspecialchars($reserva['status']) ?></td>
-                <td><?= htmlspecialchars($reserva['km_inicial']) ?></td>
-                <td id="kmFinal<?= htmlspecialchars($reserva['id']) ?>"><?= htmlspecialchars($reserva['km_final']) ?></td>
+                <td><?= htmlspecialchars($reserva['km_inicial'] ?? '-') ?></td>
+                <td id="kmFinal<?= htmlspecialchars($reserva['id']) ?>"><?= htmlspecialchars($reserva['km_final'] ?? '-') ?></td>
                 <td>
                     <button type="button" class="btn btn-sm btn-outline-primary edit-km" data-reserva-id="<?= htmlspecialchars($reserva['id']) ?>" title="Editar KM Final">
                         Editar KM

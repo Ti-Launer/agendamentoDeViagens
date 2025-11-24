@@ -13,9 +13,11 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <li class="nav-item">
                     <a class="nav-link text-white <?php echo $currentPage === 'dashboard.php' ? 'active bg-dark' : ''; ?>" href="/agendamentoDeViagens/admin/dashboard.php">Painel</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link text-white <?php echo $currentPage === 'admins-manager.php' ? 'active bg-dark' : ''; ?>" href="/agendamentoDeViagens/admin/admins-manager.php">Admins</a>
-                </li>
+                <?php if (isset($_SESSION['is_master']) && $_SESSION['is_master'] === 'yes'): ?>
+                    <li class="nav-item">
+                        <a class="nav-link text-white <?php echo $currentPage === 'admins-manager.php' ? 'active bg-dark' : ''; ?>" href="/agendamentoDeViagens/admin/admins-manager.php">Admins</a>
+                    </li>
+                <?php endif; ?>
                 <li class="nav-item">
                     <a class="nav-link text-white <?php echo $currentPage === 'bookings.php' ? 'active bg-dark' : ''; ?>" href="/agendamentoDeViagens/admin/bookings.php">Reservas</a>
                 </li>
